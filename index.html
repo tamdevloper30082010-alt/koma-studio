@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Koma Studio — Biên dịch &amp; dàn trang truyện tranh</title>
   <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="stylesheet" href="style.min.css?v=440" />
+  <link rel="stylesheet" href="style.min.css?v=500" />
 </head>
 <body>
   <div id="web-toast" class="web-toast hidden"></div>
@@ -239,10 +239,17 @@
                   <select id="chapter-select"></select>
                 </div>
 
+                <div class="upload-opts-row">
+                  <label class="hd-toggle">
+                    <input id="upload-hd-toggle" type="checkbox" class="chk" />
+                    <span>Giữ nguyên gốc HD (tối đa 2400px, không nén)</span>
+                  </label>
+                </div>
+
                 <label id="dropzone" class="dropzone">
                   <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <strong>Chọn ảnh trang raw hoặc gói .ZIP / .CBZ</strong>
-                  <span>Tự tối ưu ảnh trước khi gửi · Hỗ trợ Manhua, Manhwa, Manga &amp; Eng-sub (tối đa 80 trang/lần)</span>
+                  <span>Tự tối ưu ảnh tốc độ cao · Hỗ trợ Manhua, Manhwa, Manga &amp; Eng-sub (tối đa 80 trang/lần)</span>
                   <input id="file-input" type="file" accept="image/*,.zip,.cbz" multiple hidden />
                 </label>
 
@@ -289,18 +296,27 @@
               <div id="pages-card" class="card hidden">
                 <div class="card-header">
                   <h2>Bản xem trước (<span id="page-counter">0</span> trang)</h2>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button id="btn-dl-png" type="button" class="btn btn-sm">Lưu PNG</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <button id="btn-rerender-chap" type="button" class="btn btn-sm" title="Vẽ lại toàn chương bằng bộ font & xóa chữ mới nhất (0 lượt)">Vẽ lại ảnh</button>
+                    <button id="btn-dl-png" type="button" class="btn btn-sm">PNG</button>
+                    <button id="btn-dl-pdf" type="button" class="btn btn-sm">PDF</button>
+                    <button id="btn-dl-cbz" type="button" class="btn btn-sm">CBZ</button>
                     <button id="btn-dl-zip" type="button" class="btn btn-sm btn-primary">Tải ZIP</button>
-                    <button id="btn-dl-cbz" type="button" class="btn btn-sm">Tải CBZ</button>
                   </div>
                 </div>
 
-                <div class="seg-bar" id="view-seg">
-                  <button type="button" class="active" data-mode="rendered">Bản dịch</button>
-                  <button type="button" data-mode="compare">So sánh</button>
-                  <button type="button" data-mode="webtoon">Cuộn dọc</button>
-                  <button type="button" data-mode="original">Bản gốc</button>
+                <div class="viewer-toolbar">
+                  <div class="seg-bar" id="view-seg" style="margin-bottom:0;flex:1;">
+                    <button type="button" class="active" data-mode="rendered">Bản dịch</button>
+                    <button type="button" data-mode="compare">So sánh</button>
+                    <button type="button" data-mode="webtoon">Cuộn dọc</button>
+                    <button type="button" data-mode="original">Bản gốc</button>
+                  </div>
+                  <div class="page-nav-btns">
+                    <button id="btn-prev-page" type="button" class="btn btn-xs" title="Trang trước (←)">‹ Trước</button>
+                    <button id="btn-peek-orig" type="button" class="btn btn-xs" title="Giữ để xem nhanh bản gốc (Space)">Soi gốc</button>
+                    <button id="btn-next-page" type="button" class="btn btn-xs" title="Trang sau (→)">Sau ›</button>
+                  </div>
                 </div>
 
                 <div id="page-chips" class="chips" style="margin-bottom:10px;"></div>
@@ -677,6 +693,6 @@
     </nav>
   </div>
 
-  <script src="app.min.js?v=440"></script>
+  <script src="app.min.js?v=500"></script>
 </body>
 </html>

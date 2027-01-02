@@ -1,1 +1,486 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../admin.html"><script>location.replace("../admin.html"+location.search);</script></head><body></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quản trị — Koma Studio</title>
+  <link rel="icon" type="image/png" href="../icon.png" />
+  <link rel="stylesheet" href="../style.min.css?v=500" />
+</head>
+<body>
+  <div id="web-toast" class="web-toast hidden"></div>
+
+  <!-- Edit User Modal -->
+  <div id="edit-user-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-wide">
+      <h3 id="eu-title">Cập nhật tài khoản</h3>
+      <input id="eu-id" type="hidden" />
+      <div class="grid-2">
+        <div class="field"><label>Số lượt dịch (trang)</label><input id="eu-credits" type="number" min="0" /></div>
+        <div class="field">
+          <label>Gói dịch vụ</label>
+          <select id="eu-plan">
+            <option value="free">Free</option>
+            <option value="pro">Pro</option>
+            <option value="studio">Studio</option>
+            <option value="unlimited">Unlimited</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Gia hạn thêm (ngày, 0 = giữ nguyên)</label><input id="eu-days" type="number" min="0" value="0" /></div>
+        <div class="field"><label>Đặt lại mật khẩu mới</label><input id="eu-pw" type="text" placeholder="Để trống nếu không đổi" /></div>
+      </div>
+      <div class="field"><label>Ghi chú quản trị</label><input id="eu-notes" type="text" placeholder="Ghi chú nội bộ" /></div>
+      <div class="modal-actions">
+        <button id="eu-cancel" type="button" class="btn btn-sm">Hủy</button>
+        <button id="eu-save" type="button" class="btn btn-sm btn-primary">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Gate -->
+  <div id="admin-login" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="brand-mark">K</span>
+        <div>
+          <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">Quản trị hệ thống</div>
+          <div style="font-size:12px;color:var(--muted);">Cấu hình dịch thuật, tài khoản và gói cước</div>
+        </div>
+      </div>
+      <form id="admin-login-form">
+        <div class="field"><label>Tài khoản quản trị</label><input id="al-user" value="admin" required /></div>
+        <div class="field"><label>Mật khẩu</label><input id="al-pass" type="password" required /></div>
+        <div id="al-err" class="banner-err hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+      </form>
+      <div class="auth-foot">
+        <a id="al-back-link" href="./" style="color:var(--muted);text-decoration:none;">Quay lại trang dịch</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Shell -->
+  <div id="admin-app" class="app-layout hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">K</span>
+        <div class="brand-text">
+          <div class="brand-name">Quản trị hệ thống</div>
+          <span class="brand-tag">Cấu hình chung cho Web, Android và Windows</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a id="ad-back-link" href="./" class="btn btn-xs">Về Studio</a>
+        <button id="btn-admin-theme" type="button" class="btn btn-icon" title="Đổi giao diện Sáng / Tối">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button id="btn-admin-logout" type="button" class="btn btn-xs btn-danger">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- Mobile 6-tab horizontal bar (all tabs reachable cleanly on phone) -->
+    <nav class="mobile-tabstrip">
+      <button type="button" class="active" data-atab="dashboard">Tổng quan</button>
+      <button type="button" data-atab="ai">Cấu hình dịch</button>
+      <button type="button" data-atab="users">Tài khoản</button>
+      <button type="button" data-atab="commerce">Gói &amp; Mã nạp</button>
+      <button type="button" data-atab="jobs">Tiến trình</button>
+      <button type="button" data-atab="brand">Thương hiệu</button>
+    </nav>
+
+    <div class="body-wrap">
+      <aside class="side-rail">
+        <button type="button" class="rail-btn active" data-atab="dashboard">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button type="button" class="rail-btn" data-atab="ai">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Cấu hình dịch &amp; Font</span>
+        </button>
+        <button type="button" class="rail-btn" data-atab="users">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Tài khoản &amp; Truyện</span>
+        </button>
+        <button type="button" class="rail-btn" data-atab="commerce">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Gói, Mã nạp &amp; QR</span>
+        </button>
+        <button type="button" class="rail-btn" data-atab="jobs">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Tiến trình dịch</span>
+        </button>
+        <button type="button" class="rail-btn" data-atab="brand">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Thương hiệu</span>
+        </button>
+      </aside>
+
+      <main class="content-area">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="atab-dashboard" class="tab-pane active">
+          <div id="db-status-banner" class="banner-info"></div>
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="dossier-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Trạng thái máy chủ (Keep-Alive)</h3>
+                <button id="btn-refresh-stats" type="button" class="btn btn-xs">Làm mới</button>
+              </div>
+              <div id="keepalive-info" class="subtext" style="margin-bottom:0;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>Sao lưu &amp; Khôi phục dữ liệu</h3></div>
+              <p class="subtext">Xuất hoặc nhập tệp JSON chứa toàn bộ tài khoản, tủ truyện, từ điển, mã nạp và cài đặt.</p>
+              <div class="btn-row">
+                <button id="btn-dl-backup" type="button" class="btn btn-sm btn-primary">Tải bản sao lưu</button>
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  Khôi phục JSON
+                  <input id="file-restore-backup" type="file" accept=".json,application/json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Lịch sử xử lý gần đây</h2></div>
+            <div class="tbl-scroll">
+              <table class="data-tbl">
+                <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Tác vụ</th><th>Số trang</th><th>Khung thoại</th><th>Model</th></tr></thead>
+                <tbody id="usage-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: DUAL PROVIDERS (VISION OCR + TRANSLATION) & FONTS -->
+        <section id="atab-ai" class="tab-pane">
+          <div class="dossier-grid">
+            <!-- Provider 1: Vision OCR -->
+            <div class="card">
+              <div class="card-header"><h2>1. Provider Đọc Ảnh (Vision OCR)</h2></div>
+              <p class="subtext">Nên dùng model đọc ảnh nhanh, RPM cao (như Gemini Flash, GPT-4o-mini). Nếu để trống Base URL / Key sẽ dùng chung Provider Dịch.</p>
+              <div class="chips" style="margin-bottom:12px;">
+                <button type="button" class="chip" data-vp="gemini">Gemini Flash</button>
+                <button type="button" class="chip" data-vp="openrouter">OpenRouter</button>
+                <button type="button" class="chip" data-vp="openai">OpenAI</button>
+                <button type="button" class="chip" data-vp="same">Dùng chung Provider Dịch</button>
+              </div>
+              <div class="field"><label>Vision Base URL (trống = dùng chung)</label><input id="ad-vurl" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" /></div>
+              <div class="field">
+                <label>
+                  <span>Vision API Key Pool (mỗi dòng 1 key để nhân RPM)</span>
+                  <span style="display:flex;gap:6px;align-items:center;">
+                    <span id="ad-vkey-meta" class="tag-pill" style="margin:0;">0 key</span>
+                    <button id="btn-eye-vkey" type="button" class="btn btn-xs">Hiện / Ẩn</button>
+                  </span>
+                </label>
+                <textarea id="ad-vkey" rows="2" placeholder="Dán 1 hoặc nhiều key (mỗi dòng 1 key hoặc cách nhau dấu phẩy)..." style="-webkit-text-security:disc;"></textarea>
+              </div>
+              <div class="field"><label>Model đọc ảnh (Vision Model)</label><input id="ad-vmodel" type="text" placeholder="gemini-2.5-flash" /></div>
+              <div class="grid-3">
+                <div class="field"><label>RPM mỗi key (0 = không giới hạn)</label><input id="ad-vrpm" type="number" min="0" max="120" value="5" /></div>
+                <div class="field">
+                  <label>Gộp trang / 1 lượt OCR</label>
+                  <select id="ad-ocr-batch">
+                    <option value="1">1 trang / lượt (Chuẩn khung thoại nhất — Khuyên dùng)</option>
+                    <option value="2">2 trang / lượt (Giảm 50% lượt gọi)</option>
+                    <option value="3">3 trang / lượt (Giảm 66% lượt gọi)</option>
+                    <option value="4">4 trang / lượt — Lưới 2×2 (Giảm 75%)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Luồng bắn song song</label>
+                  <select id="ad-conc">
+                    <option value="2">2 luồng</option>
+                    <option value="3">3 luồng</option>
+                    <option value="4">4 luồng</option>
+                    <option value="5">5 luồng (Burst 5 RPM)</option>
+                    <option value="6">6 luồng (Tối đa)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button id="btn-test-vision" type="button" class="btn">Kiểm tra kết nối OCR</button>
+              </div>
+              <div id="ad-vtest-res" class="banner-ok hidden" style="margin-top:10px;margin-bottom:0;"></div>
+            </div>
+
+            <!-- Provider 2: Translation & Proofreading -->
+            <div class="card">
+              <div class="card-header"><h2>2. Provider Dịch Thoại &amp; Biên Tập</h2></div>
+              <p class="subtext">Hỗ trợ xoay vòng nhiều key + cửa sổ trượt 60s + tự gộp toàn bộ chương vào 1 lượt gọi để chạy mượt với key 1–2 RPM.</p>
+              <div class="chips" style="margin-bottom:12px;">
+                <button type="button" class="chip" data-ap="omniai">OmniAI (Responses)</button>
+                <button type="button" class="chip" data-ap="openai">OpenAI</button>
+                <button type="button" class="chip" data-ap="deepseek">DeepSeek</button>
+                <button type="button" class="chip" data-ap="openrouter">OpenRouter</button>
+                <button type="button" class="chip" data-ap="gemini">Gemini</button>
+              </div>
+              <div class="field"><label>Translation Base URL</label><input id="ad-url" type="text" /></div>
+              <div class="field">
+                <label>
+                  <span>Translation API Key Pool (mỗi dòng 1 key)</span>
+                  <span style="display:flex;gap:6px;align-items:center;">
+                    <span id="ad-key-meta" class="tag-pill" style="margin:0;">0 key</span>
+                    <button id="btn-eye-key" type="button" class="btn btn-xs">Hiện / Ẩn</button>
+                  </span>
+                </label>
+                <textarea id="ad-key" rows="2" placeholder="Dán 1 hoặc nhiều key (mỗi dòng 1 key hoặc cách nhau dấu phẩy)..." style="-webkit-text-security:disc;"></textarea>
+              </div>
+              <div class="field"><label>Model dịch &amp; biên tập</label><input id="ad-tmodel" type="text" /></div>
+              <div class="grid-2">
+                <div class="field"><label>RPM mỗi key (OmniAI: 1–2)</label><input id="ad-trpm" type="number" min="0" max="120" value="2" /></div>
+                <div class="field"><label>Gộp tối đa khung thoại / lượt</label><input id="ad-tbatch" type="number" min="20" max="300" value="160" /></div>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button id="btn-test-ai" type="button" class="btn">Kiểm tra kết nối Dịch</button>
+              </div>
+              <div id="ad-test-res" class="banner-ok hidden" style="margin-top:10px;margin-bottom:0;"></div>
+            </div>
+          </div>
+
+          <div class="dossier-grid">
+            <div class="card">
+              <div class="card-header"><h2>Tối ưu quy trình &amp; Tốc độ</h2></div>
+              <div class="grid-3">
+                <div class="field">
+                  <label>Cách xóa chữ mặc định</label>
+                  <select id="ad-inpaint">
+                    <option value="auto">Tự động</option>
+                    <option value="solid">Phủ nền trơn</option>
+                    <option value="diffusion">Tái tạo nền tranh</option>
+                  </select>
+                </div>
+                <div class="field"><label>Giới hạn tiến trình đồng thời</label><input id="ad-max-jobs" type="number" min="1" max="10" value="3" /></div>
+                <div class="field"><label>Tỷ lệ tính lượt khi dịch lại</label><input id="ad-retrans-ratio" type="number" step="0.1" min="0" max="1" value="0.5" /></div>
+              </div>
+              <div class="field">
+                <label>Webhook thông báo (Discord / Telegram — tuỳ chọn)</label>
+                <input id="ad-webhook" type="text" placeholder="https://discord.com/api/webhooks/..." />
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-title">Gộp Dịch + Tự soát xưng hô trong 1 lượt gọi (Khuyên dùng)</div><div class="setting-desc">Giảm 50% số lượt API trên endpoint 1–2 RPM mà vẫn chấm điểm QA và khóa xưng hô</div></div>
+                <input id="ad-merged-qc" type="checkbox" class="chk" />
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-title">Soát lỗi xưng hô vòng 2 riêng biệt</div><div class="setting-desc">Chỉ chạy khi tắt chế độ gộp 1 lượt ở trên</div></div>
+                <input id="ad-pr" type="checkbox" class="chk" />
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-title">Tự khớp khung bong bóng thoại</div></div>
+                <input id="ad-snap" type="checkbox" class="chk" />
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-title">Tự cập nhật danh sách nhân vật &amp; xưng hô</div></div>
+                <input id="ad-mem" type="checkbox" class="chk" />
+              </div>
+              <button id="btn-save-ai" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Lưu toàn bộ cấu hình AI</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Phông chữ hệ thống</h2>
+                <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                  + Tải phông (.ttf/.otf)
+                  <input id="ad-font-file" type="file" accept=".ttf,.otf" hidden />
+                </label>
+              </div>
+              <p class="subtext">Phông chữ tải lên được lưu trong cơ sở dữ liệu và áp dụng đồng bộ cho toàn bộ tài khoản.</p>
+              <div class="field">
+                <label>Phông chữ mặc định</label>
+                <select id="ad-def-font"></select>
+              </div>
+              <button id="btn-save-font-def" type="button" class="btn btn-sm btn-primary">Lưu phông mặc định</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: USERS & SERIES -->
+        <section id="atab-users" class="tab-pane">
+          <div class="card">
+            <div class="card-header"><h2>Tạo tài khoản mới</h2></div>
+            <div class="grid-3">
+              <div class="field"><label>Tên đăng nhập</label><input id="nu-user" placeholder="khachhang01" /></div>
+              <div class="field"><label>Mật khẩu</label><input id="nu-pass" type="text" placeholder="Tối thiểu 6 ký tự" /></div>
+              <div class="field"><label>Tên hiển thị</label><input id="nu-name" placeholder="Nhóm Dịch A" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>Gói dịch vụ</label><select id="nu-plan"><option value="free">Free</option><option value="pro">Pro</option><option value="studio">Studio</option><option value="unlimited">Unlimited</option></select></div>
+              <div class="field"><label>Số lượt dịch</label><input id="nu-credits" type="number" value="100" /></div>
+              <div class="field"><label>Thời hạn gói (ngày)</label><input id="nu-days" type="number" value="30" /></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="nu-role" class="inp" style="width:auto;">
+                <option value="user">Vai trò: Thành viên</option>
+                <option value="admin">Vai trò: Quản trị</option>
+              </select>
+              <button id="btn-create-user" type="button" class="btn btn-sm btn-primary">Tạo tài khoản</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Danh sách tài khoản</h2>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="admin-user-search" class="inp" type="text" placeholder="Tìm tài khoản..." style="width:180px;padding:5px 9px;font-size:12.5px;" />
+                <button id="btn-refresh-users" type="button" class="btn btn-xs">Làm mới</button>
+              </div>
+            </div>
+            <div id="users-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>Toàn bộ truyện trên hệ thống</h2></div>
+            <div class="tbl-scroll">
+              <table class="data-tbl">
+                <thead><tr><th>Tên truyện</th><th>Tài khoản</th><th>Dòng</th><th>Chương</th><th>Trang</th><th>Cập nhật</th></tr></thead>
+                <tbody id="admin-series-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: COMMERCE -->
+        <section id="atab-commerce" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2>Đơn chuyển khoản VietQR</h2>
+              <button id="btn-refresh-commerce" type="button" class="btn btn-xs">Làm mới</button>
+            </div>
+            <div id="admin-orders-list"></div>
+          </div>
+
+          <div class="dossier-grid">
+            <div class="card">
+              <div class="card-header"><h2>Tạo mã nạp (Giftcode)</h2></div>
+              <div class="grid-2">
+                <div class="field"><label>Mã tự đặt (trống = ngẫu nhiên)</label><input id="gc-code" placeholder="VD: PRO2026" /></div>
+                <div class="field"><label>Tiền tố / Số lượng mã</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="gc-prefix" value="KOMA" style="width:58%;" />
+                    <input id="gc-qty" type="number" min="1" max="20" value="1" style="width:42%;" />
+                  </div>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>Số lượt cộng</label><input id="gc-credits" type="number" min="0" value="200" /></div>
+                <div class="field"><label>Nâng gói</label>
+                  <select id="gc-plan">
+                    <option value="">Giữ nguyên</option>
+                    <option value="pro">Pro</option>
+                    <option value="studio">Studio</option>
+                    <option value="unlimited">Unlimited</option>
+                  </select>
+                </div>
+                <div class="field"><label>Số ngày gói</label><input id="gc-days" type="number" min="0" value="30" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>Lượt nhập tối đa</label><input id="gc-max-uses" type="number" min="1" value="1" /></div>
+                <div class="field"><label>Hạn dùng (ngày)</label><input id="gc-exp-days" type="number" min="0" value="30" /></div>
+                <div class="field"><label>Ghi chú</label><input id="gc-note" placeholder="Bán lẻ" /></div>
+              </div>
+              <button id="btn-gen-code" type="button" class="btn btn-primary btn-block" style="margin-bottom:12px;">Tạo mã nạp</button>
+              <div id="admin-codes-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2>Tài khoản nhận chuyển khoản VietQR</h2></div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Ngân hàng</label>
+                  <select id="vq-bank">
+                    <option value="MB">MB Bank (MB)</option>
+                    <option value="VCB">Vietcombank (VCB)</option>
+                    <option value="TCB">Techcombank (TCB)</option>
+                    <option value="BIDV">BIDV</option>
+                    <option value="ICB">VietinBank (ICB)</option>
+                    <option value="ACB">ACB</option>
+                    <option value="VPB">VPBank (VPB)</option>
+                    <option value="TPB">TPBank (TPB)</option>
+                    <option value="STB">Sacombank (STB)</option>
+                    <option value="VIB">VIB</option>
+                    <option value="OCB">OCB</option>
+                    <option value="MSB">MSB</option>
+                    <option value="SHB">SHB</option>
+                  </select>
+                </div>
+                <div class="field"><label>Số tài khoản</label><input id="vq-acc" placeholder="0123456789" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Chủ tài khoản (không dấu)</label><input id="vq-owner" placeholder="NGUYEN VAN A" /></div>
+                <div class="field"><label>Tiền tố nội dung CK</label><input id="vq-prefix" value="KOMA" /></div>
+              </div>
+              <button id="btn-save-vietqr" type="button" class="btn btn-sm btn-primary btn-block" style="margin-bottom:16px;">Lưu thông tin ngân hàng</button>
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+              <div class="card-header"><h3>Quản lý gói cước</h3></div>
+              <div class="grid-2">
+                <div class="field"><label>Tên gói</label><input id="pk-name" placeholder="Gói Pro 500 trang" /></div>
+                <div class="field"><label>Giá bán (VNĐ)</label><input id="pk-price" type="number" value="99000" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>Lượt dịch</label><input id="pk-cred" type="number" value="500" /></div>
+                <div class="field"><label>Nâng gói</label><select id="pk-plan"><option value="free">Free</option><option value="pro">Pro</option><option value="studio">Studio</option><option value="unlimited">Unlimited</option></select></div>
+                <div class="field"><label>Số ngày VIP</label><input id="pk-days" type="number" value="30" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Mô tả ngắn</label><input id="pk-desc" placeholder="Ghi chú quyền lợi gói..." /></div>
+                <div class="field"><label>Nhãn nổi bật</label><input id="pk-badge" placeholder="Phổ biến" /></div>
+              </div>
+              <button id="btn-add-pkg" type="button" class="btn btn-sm btn-primary btn-block" style="margin-bottom:12px;">Thêm gói cước</button>
+              <div id="admin-packages-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: JOBS -->
+        <section id="atab-jobs" class="tab-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2>Hàng đợi dịch trên máy chủ</h2>
+              <button id="btn-refresh-jobs" type="button" class="btn btn-xs">Làm mới</button>
+            </div>
+            <div id="admin-jobs-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: BRANDING -->
+        <section id="atab-brand" class="tab-pane">
+          <div class="card">
+            <div class="card-header"><h2>Thương hiệu &amp; Chính sách</h2></div>
+            <div class="grid-2">
+              <div class="field"><label>Tên trang web / ứng dụng</label><input id="br-name" type="text" /></div>
+              <div class="field"><label>Mô tả ngắn</label><input id="br-tag" type="text" /></div>
+            </div>
+            <div class="field"><label>Thông báo đầu trang (để trống nếu tắt)</label><input id="br-announce" type="text" placeholder="Thông báo khuyến mãi hoặc lịch bảo trì..." /></div>
+            <div class="grid-2">
+              <div class="field"><label>Liên kết hỗ trợ (Zalo / Telegram / Facebook)</label><input id="br-support" type="text" placeholder="https://..." /></div>
+              <div class="field"><label>Lượt tặng mặc định khi đăng ký mới</label><input id="br-free-cred" type="number" min="0" /></div>
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Cho phép đăng ký tài khoản mới</div><div class="setting-desc">Tắt nếu chỉ muốn tự cấp tài khoản cho khách</div></div>
+              <input id="br-allow-reg" type="checkbox" class="chk" />
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Cho phép người dùng nhập API Key riêng</div><div class="setting-desc">Tắt để thu phí theo lượt dịch hệ thống</div></div>
+              <input id="br-byok" type="checkbox" class="chk" />
+            </div>
+            <div class="setting-row">
+              <div><div class="setting-title">Bật chế độ bảo trì</div><div class="setting-desc">Tạm ngưng truy cập của tài khoản thường</div></div>
+              <input id="br-maint" type="checkbox" class="chk" />
+            </div>
+            <button id="btn-save-brand" type="button" class="btn btn-primary" style="margin-top:14px;">Lưu cài đặt thương hiệu</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../admin.min.js?v=500"></script>
+</body>
+</html>

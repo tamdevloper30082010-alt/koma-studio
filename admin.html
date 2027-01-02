@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Quản trị — Koma Studio</title>
   <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="stylesheet" href="style.min.css" />
+  <link rel="stylesheet" href="style.min.css?v=500" />
 </head>
 <body>
   <div id="web-toast" class="web-toast hidden"></div>
+
+  <!-- Edit User Modal -->
   <div id="edit-user-modal" class="modal-backdrop hidden">
     <div class="modal-dialog modal-wide">
       <h3 id="eu-title">Cập nhật tài khoản</h3>
@@ -36,6 +38,8 @@
       </div>
     </div>
   </div>
+
+  <!-- Admin Login Gate -->
   <div id="admin-login" class="auth-screen hidden">
     <div class="auth-card">
       <div class="auth-logo">
@@ -56,6 +60,8 @@
       </div>
     </div>
   </div>
+
+  <!-- Main Admin Shell -->
   <div id="admin-app" class="app-layout hidden">
     <header class="topbar">
       <div class="brand">
@@ -73,6 +79,8 @@
         <button id="btn-admin-logout" type="button" class="btn btn-xs btn-danger">Đăng xuất</button>
       </div>
     </header>
+
+    <!-- Mobile 6-tab horizontal bar (all tabs reachable cleanly on phone) -->
     <nav class="mobile-tabstrip">
       <button type="button" class="active" data-atab="dashboard">Tổng quan</button>
       <button type="button" data-atab="ai">Cấu hình dịch</button>
@@ -81,6 +89,7 @@
       <button type="button" data-atab="jobs">Tiến trình</button>
       <button type="button" data-atab="brand">Thương hiệu</button>
     </nav>
+
     <div class="body-wrap">
       <aside class="side-rail">
         <button type="button" class="rail-btn active" data-atab="dashboard">
@@ -108,10 +117,13 @@
           <span>Thương hiệu</span>
         </button>
       </aside>
+
       <main class="content-area">
+        <!-- TAB 1: DASHBOARD -->
         <section id="atab-dashboard" class="tab-pane active">
           <div id="db-status-banner" class="banner-info"></div>
           <div class="kpi-grid" id="kpi-grid"></div>
+
           <div class="dossier-grid">
             <div class="card">
               <div class="card-header">
@@ -120,6 +132,7 @@
               </div>
               <div id="keepalive-info" class="subtext" style="margin-bottom:0;"></div>
             </div>
+
             <div class="card">
               <div class="card-header"><h3>Sao lưu &amp; Khôi phục dữ liệu</h3></div>
               <p class="subtext">Xuất hoặc nhập tệp JSON chứa toàn bộ tài khoản, tủ truyện, từ điển, mã nạp và cài đặt.</p>
@@ -132,6 +145,7 @@
               </div>
             </div>
           </div>
+
           <div class="card">
             <div class="card-header"><h2>Lịch sử xử lý gần đây</h2></div>
             <div class="tbl-scroll">
@@ -142,8 +156,11 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 2: DUAL PROVIDERS (VISION OCR + TRANSLATION) & FONTS -->
         <section id="atab-ai" class="tab-pane">
           <div class="dossier-grid">
+            <!-- Provider 1: Vision OCR -->
             <div class="card">
               <div class="card-header"><h2>1. Provider Đọc Ảnh (Vision OCR)</h2></div>
               <p class="subtext">Nên dùng model đọc ảnh nhanh, RPM cao (như Gemini Flash, GPT-4o-mini). Nếu để trống Base URL / Key sẽ dùng chung Provider Dịch.</p>
@@ -170,9 +187,9 @@
                 <div class="field">
                   <label>Gộp trang / 1 lượt OCR</label>
                   <select id="ad-ocr-batch">
-                    <option value="1">1 trang / lượt</option>
-                    <option value="2">2 trang / lượt (Giảm 50%)</option>
-                    <option value="3">3 trang / lượt (Giảm 66%)</option>
+                    <option value="1">1 trang / lượt (Chuẩn khung thoại nhất — Khuyên dùng)</option>
+                    <option value="2">2 trang / lượt (Giảm 50% lượt gọi)</option>
+                    <option value="3">3 trang / lượt (Giảm 66% lượt gọi)</option>
                     <option value="4">4 trang / lượt — Lưới 2×2 (Giảm 75%)</option>
                   </select>
                 </div>
@@ -192,6 +209,8 @@
               </div>
               <div id="ad-vtest-res" class="banner-ok hidden" style="margin-top:10px;margin-bottom:0;"></div>
             </div>
+
+            <!-- Provider 2: Translation & Proofreading -->
             <div class="card">
               <div class="card-header"><h2>2. Provider Dịch Thoại &amp; Biên Tập</h2></div>
               <p class="subtext">Hỗ trợ xoay vòng nhiều key + cửa sổ trượt 60s + tự gộp toàn bộ chương vào 1 lượt gọi để chạy mượt với key 1–2 RPM.</p>
@@ -224,6 +243,7 @@
               <div id="ad-test-res" class="banner-ok hidden" style="margin-top:10px;margin-bottom:0;"></div>
             </div>
           </div>
+
           <div class="dossier-grid">
             <div class="card">
               <div class="card-header"><h2>Tối ưu quy trình &amp; Tốc độ</h2></div>
@@ -261,6 +281,7 @@
               </div>
               <button id="btn-save-ai" type="button" class="btn btn-primary btn-block" style="margin-top:14px;">Lưu toàn bộ cấu hình AI</button>
             </div>
+
             <div class="card">
               <div class="card-header">
                 <h2>Phông chữ hệ thống</h2>
@@ -278,6 +299,8 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 3: USERS & SERIES -->
         <section id="atab-users" class="tab-pane">
           <div class="card">
             <div class="card-header"><h2>Tạo tài khoản mới</h2></div>
@@ -299,6 +322,7 @@
               <button id="btn-create-user" type="button" class="btn btn-sm btn-primary">Tạo tài khoản</button>
             </div>
           </div>
+
           <div class="card">
             <div class="card-header">
               <h2>Danh sách tài khoản</h2>
@@ -309,6 +333,7 @@
             </div>
             <div id="users-list"></div>
           </div>
+
           <div class="card">
             <div class="card-header"><h2>Toàn bộ truyện trên hệ thống</h2></div>
             <div class="tbl-scroll">
@@ -319,6 +344,8 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 4: COMMERCE -->
         <section id="atab-commerce" class="tab-pane">
           <div class="card">
             <div class="card-header">
@@ -327,6 +354,7 @@
             </div>
             <div id="admin-orders-list"></div>
           </div>
+
           <div class="dossier-grid">
             <div class="card">
               <div class="card-header"><h2>Tạo mã nạp (Giftcode)</h2></div>
@@ -359,6 +387,7 @@
               <button id="btn-gen-code" type="button" class="btn btn-primary btn-block" style="margin-bottom:12px;">Tạo mã nạp</button>
               <div id="admin-codes-list"></div>
             </div>
+
             <div class="card">
               <div class="card-header"><h2>Tài khoản nhận chuyển khoản VietQR</h2></div>
               <div class="grid-2">
@@ -387,6 +416,7 @@
                 <div class="field"><label>Tiền tố nội dung CK</label><input id="vq-prefix" value="KOMA" /></div>
               </div>
               <button id="btn-save-vietqr" type="button" class="btn btn-sm btn-primary btn-block" style="margin-bottom:16px;">Lưu thông tin ngân hàng</button>
+
               <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
               <div class="card-header"><h3>Quản lý gói cước</h3></div>
               <div class="grid-2">
@@ -407,6 +437,8 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 5: JOBS -->
         <section id="atab-jobs" class="tab-pane">
           <div class="card">
             <div class="card-header">
@@ -416,6 +448,8 @@
             <div id="admin-jobs-list"></div>
           </div>
         </section>
+
+        <!-- TAB 6: BRANDING -->
         <section id="atab-brand" class="tab-pane">
           <div class="card">
             <div class="card-header"><h2>Thương hiệu &amp; Chính sách</h2></div>
@@ -446,6 +480,7 @@
       </main>
     </div>
   </div>
-  <script src="admin.min.js"></script>
+
+  <script src="admin.min.js?v=500"></script>
 </body>
 </html>
